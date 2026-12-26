@@ -1,0 +1,74 @@
+# Hive Metastore : le catalogue des tables, partagé par Spark et Trino.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hive-config
+  namespace: data
+data:
+  hive-site.xml: |
+    <configuration>
+      <property><name>javax.jdo.option.ConnectionDriverName</name><value>org.postgresql.Driver</value></property>
+      <property><name>javax.jdo.option.ConnectionURL</name><value>jdbc:postgresql://postgres:5432/metastore</value></property>
+      <property><name>javax.jdo.option.ConnectionUserName</name><value>hive</value></property>
+      <property><name>fs.defaultFS</name><value>hdfs://hdfs-namenode:8020</value></property>
+      <property><name>metastore.warehouse.dir</name><value>/warehouse</value></property>
+      <property><name>metastore.warehouse.external.dir</name><value>/warehouse</value></property>
+    </configuration>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hive-metastore
+  namespace: data
+spec:
+  selector: { app: hive-metastore }
+  ports:
+    - port: 9083
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hive-metastore
+  namespace: data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: hive-metastore }
+  template:
+    metadata:
+      labels: { app: hive-metastore }
+    spec:
+      initContainers:                       # télécharge le pilote JDBC de PostgreSQL
+        - name: pilote-postgres
+          image: curlimages/curl:8.20.0
+          args: [-fsSL, -o, /pilotes/postgresql.jar,
+                 "https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar"]
+          volumeMounts:
+            - { name: pilotes, mountPath: /pilotes }
+      containers:
+        - name: metastore
+          image: apache/hive:4.1.0
+          env:
+            - { name: SERVICE_NAME, value: metastore }
+            - { name: DB_DRIVER, value: postgres }
+            - name: POSTGRES_PASSWORD           # lu dans le Secret, jamais écrit en clair
+              valueFrom:
+                secretKeyRef: { name: postgres-secret, key: POSTGRES_PASSWORD }
+            - name: SERVICE_OPTS
+              value: "-Xmx384m -Djavax.jdo.option.ConnectionPassword=$(POSTGRES_PASSWORD)"
+          ports:
+            - containerPort: 9083
+          resources:
+            requests: { cpu: 250m, memory: 640Mi }
+            limits: { cpu: "1", memory: 640Mi }
+          readinessProbe:
+            tcpSocket: { port: 9083 }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: config, mountPath: /opt/hive/conf/hive-site.xml, subPath: hive-site.xml }
+            - { name: pilotes, mountPath: /opt/hive/lib/postgresql.jar, subPath: postgresql.jar }
+      volumes:
+        - name: config
+          configMap: { name: hive-config }
+        - name: pilotes
+          emptyDir: {}

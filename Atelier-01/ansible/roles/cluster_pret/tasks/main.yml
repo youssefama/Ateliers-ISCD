@@ -1,0 +1,11 @@
+- name: Attendre que tous les nœuds soient inscrits
+  ansible.builtin.command: kubectl get nodes -o name
+  register: noeuds
+  until: noeuds.stdout_lines | length == nb_noeuds | int
+  retries: 60
+  delay: 5
+  changed_when: false
+ 
+- name: Attendre que tous les nœuds soient prêts
+  ansible.builtin.command: kubectl wait --for=condition=Ready nodes --all --timeout=300s
+  changed_when: false

@@ -1,0 +1,117 @@
+# Spark sur Kubernetes : un Job dont le pod est le driver ;
+# le driver crée lui-même ses executors grâce au compte de service spark.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark
+  namespace: data
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: spark-driver
+  namespace: data
+rules:                                      # le driver peut gérer des pods et des services
+  - apiGroups: [""]
+    resources: [pods, services, configmaps, persistentvolumeclaims]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: spark-driver
+  namespace: data
+subjects:
+  - { kind: ServiceAccount, name: spark, namespace: data }
+roleRef:
+  { kind: Role, name: spark-driver, apiGroup: rbac.authorization.k8s.io }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spark-config
+  namespace: data
+data:
+  spark-defaults.conf: |
+    spark.master                            k8s://https://kubernetes.default.svc:443
+    spark.submit.deployMode                 client
+    spark.kubernetes.namespace              data
+    spark.kubernetes.container.image        apache/spark:4.1.0-java21-python3
+    spark.kubernetes.executor.podNamePrefix spark-transactions
+    spark.executor.instances                2
+    spark.executor.cores                    1
+    spark.kubernetes.executor.request.cores 250m
+    spark.executor.memory                   512m
+    spark.executor.memoryOverhead           256m
+    spark.driver.memory                     512m
+    spark.sql.catalogImplementation         hive
+    spark.sql.hive.metastore.version        4.1.0
+    spark.sql.hive.metastore.jars           path
+    spark.sql.hive.metastore.jars.path      file:///opt/hive-jars/*.jar
+    spark.hadoop.hive.metastore.uris        thrift://hive-metastore:9083
+    spark.hadoop.fs.defaultFS               hdfs://hdfs-namenode:8020
+    spark.hadoop.dfs.replication            2
+    spark.sql.warehouse.dir                 hdfs://hdfs-namenode:8020/warehouse
+  transactions.py: |
+    # Lit le CSV brut sur HDFS, écrit une table Parquet et l'enregistre dans le metastore.
+    from pyspark.sql import SparkSession, functions as F
+ 
+    spark = SparkSession.builder.appName("transactions").enableHiveSupport().getOrCreate()
+ 
+    brut = (spark.read.option("header", True).option("inferSchema", True)
+            .csv("hdfs://hdfs-namenode:8020/raw/transactions.csv"))
+ 
+    transactions = brut.withColumn("jour", F.to_date("date_transaction"))
+ 
+    spark.sql("CREATE DATABASE IF NOT EXISTS banque")
+    transactions.write.mode("overwrite").format("parquet").saveAsTable("banque.transactions")
+ 
+    print("Lignes écrites :", spark.table("banque.transactions").count())
+    spark.stop()
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: spark-transactions
+  namespace: data
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: { app: spark, role: driver }
+    spec:
+      serviceAccountName: spark
+      restartPolicy: Never
+      initContainers:                       # copie le client Hive 4.1 pour parler au metastore
+        - name: client-hive
+          image: apache/hive:4.1.0
+          command: [/bin/bash, -c, "cp /opt/hive/lib/*.jar /opt/hive-jars/"]
+          volumeMounts:
+            - { name: hive-jars, mountPath: /opt/hive-jars }
+      containers:
+        - name: driver
+          image: apache/spark:4.1.0-java21-python3
+          command: [/opt/spark/bin/spark-submit]
+          args:
+            - --conf
+            - spark.driver.host=$(POD_IP)               # les executors rappellent le driver ici
+            - --conf
+            - spark.kubernetes.driver.pod.name=$(POD_NAME)
+            - /opt/app/transactions.py
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /opt/spark/conf/spark-defaults.conf, subPath: spark-defaults.conf }
+            - { name: config, mountPath: /opt/app/transactions.py, subPath: transactions.py }
+            - { name: hive-jars, mountPath: /opt/hive-jars }
+      volumes:
+        - name: config
+          configMap: { name: spark-config }
+        - name: hive-jars
+          emptyDir: {}

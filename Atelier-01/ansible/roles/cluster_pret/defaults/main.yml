@@ -1,0 +1,2 @@
+# Nombre de nœuds attendus : les machines de l'inventaire (la variante kind le fixe elle-même)
+nb_noeuds: "{{ groups['cluster'] | length }}"

@@ -1,0 +1,18 @@
+- name: "Comparer {{ composant.manifeste }} avec le cluster"
+  ansible.builtin.command:
+    cmd: kubectl diff -f -
+    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../kubernetes/' + composant.manifeste) }}"
+  register: ecart
+  changed_when: false
+  failed_when: ecart.rc > 1          # 0 : identique, 1 : différent, 2 : erreur
+ 
+- name: "Appliquer {{ composant.manifeste }}"
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lookup('ansible.builtin.template', playbook_dir + '/../kubernetes/' + composant.manifeste) }}"
+  when: ecart.rc == 1
+ 
+- name: "Attendre {{ composant.manifeste }}"
+  ansible.builtin.command: "kubectl -n data {{ composant.attente }} --timeout=1800s"
+  when: composant.attente is defined
+  changed_when: false

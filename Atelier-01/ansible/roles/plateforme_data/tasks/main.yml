@@ -1,0 +1,41 @@
+- name: Créer le namespace data
+  ansible.builtin.include_tasks: appliquer.yml
+  vars:
+    composant: { manifeste: namespace.yaml }
+ 
+- name: Vérifier si le secret de PostgreSQL existe
+  ansible.builtin.command: kubectl -n data get secret postgres-secret
+  register: secret
+  failed_when: false
+  changed_when: false
+ 
+- name: Créer le secret avec un mot de passe aléatoire
+  ansible.builtin.command: >-
+    kubectl -n data create secret generic postgres-secret
+    --from-literal=POSTGRES_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=24, chars=['ascii_letters', 'digits']) }}
+  when: secret.rc != 0
+  no_log: true
+
+- name: Mettre le fichier CSV dans une ConfigMap
+  ansible.builtin.shell: >-
+    kubectl -n data create configmap transactions-csv
+    --from-file="{{ playbook_dir }}/../donnees/transactions.csv"
+    --dry-run=client -o yaml | kubectl apply -f -
+  register: csv
+  changed_when: "'unchanged' not in csv.stdout"
+ 
+- name: Déployer chaque composant puis attendre qu'il soit prêt
+  ansible.builtin.include_tasks: appliquer.yml
+  loop: "{{ composants }}"
+  loop_control:
+    loop_var: composant
+    label: "{{ composant.manifeste }}"
+  vars:
+    composants:
+      - { manifeste: postgres.yaml, attente: "rollout status statefulset/postgres" }
+      - { manifeste: hdfs-namenode.yaml, attente: "rollout status statefulset/hdfs-namenode" }
+      - { manifeste: hdfs-datanode.yaml, attente: "rollout status statefulset/hdfs-datanode" }
+      - { manifeste: hive-metastore.yaml, attente: "rollout status deployment/hive-metastore" }
+      - { manifeste: hdfs-chargement.yaml, attente: "wait --for=condition=complete job/hdfs-chargement" }
+      - { manifeste: spark-job.yaml, attente: "wait --for=condition=complete job/spark-transactions" }
+      - { manifeste: trino.yaml, attente: "wait --for=condition=Available deployment/trino-coordinator deployment/trino-worker" }

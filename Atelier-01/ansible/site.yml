@@ -1,0 +1,29 @@
+# Point d'entrée unique : chaque play applique un ou plusieurs rôles.
+# --tags kubernetes : seulement les machines et k3s ; --tags plateforme : seulement la plateforme data.
+- name: Préparer toutes les machines
+  hosts: cluster
+  become: true
+  gather_facts: false
+  tags: [kubernetes]
+  roles: [commun]
+ 
+- name: Installer le plan de contrôle Kubernetes
+  hosts: control_plane
+  become: true
+  tags: [kubernetes]
+  roles: [k3s_serveur]
+ 
+- name: Installer les nœuds de travail
+  hosts: workers
+  become: true
+  tags: [kubernetes]
+  roles: [k3s_agent]
+ 
+- name: Déployer la plateforme data depuis le poste
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [plateforme]
+  environment:
+    KUBECONFIG: "{{ kubeconfig }}"
+  roles: [cluster_pret, plateforme_data]

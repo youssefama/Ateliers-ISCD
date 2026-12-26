@@ -1,0 +1,5 @@
+# Paramètres de la plateforme : on change une valeur, on relance le playbook.
+k3s_version: "v1.36.8+k3s1"
+kubeconfig: "{{ playbook_dir }}/../kubeconfig"
+hdfs_datanodes: 2
+trino_workers: 1

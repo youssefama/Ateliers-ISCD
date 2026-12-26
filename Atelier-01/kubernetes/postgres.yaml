@@ -1,0 +1,62 @@
+# PostgreSQL : la base qui conserve le catalogue du Hive Metastore.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: data
+data:
+  POSTGRES_DB: metastore
+  POSTGRES_USER: hive
+  PGDATA: /var/lib/postgresql/data/pgdata
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: data
+spec:
+  selector: { app: postgres }
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: data
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.10
+          ports:
+            - containerPort: 5432
+          envFrom:                          # variables lues dans la ConfigMap et le Secret
+            - configMapRef: { name: postgres-config }
+            - secretRef: { name: postgres-secret }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:                   # prêt quand la base accepte les connexions
+            exec:
+              command: [pg_isready, -U, hive, -d, metastore]
+            periodSeconds: 5
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:                     # un disque persistant par pod
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 1Gi }

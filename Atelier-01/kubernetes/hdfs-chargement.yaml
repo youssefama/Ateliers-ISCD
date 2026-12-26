@@ -1,0 +1,32 @@
+# Un Job qui dépose le fichier CSV sur HDFS, puis s'arrête.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hdfs-chargement
+  namespace: data
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: chargement
+          image: apache/hive:4.1.0
+          command: [/bin/bash, -c]
+          args:
+            - |
+              hdfs dfs -mkdir -p /raw
+              hdfs dfs -put -f /donnees/transactions.csv /raw/
+              hdfs dfs -ls /raw
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          volumeMounts:
+            - { name: csv, mountPath: /donnees }
+            - { name: config, mountPath: /opt/hadoop/etc/hadoop/core-site.xml, subPath: core-site.xml }
+            - { name: config, mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml, subPath: hdfs-site.xml }
+      volumes:
+        - name: csv
+          configMap: { name: transactions-csv }
+        - name: config
+          configMap: { name: hdfs-config }

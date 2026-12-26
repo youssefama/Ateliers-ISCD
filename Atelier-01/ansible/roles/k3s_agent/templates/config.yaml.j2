@@ -1,0 +1,6 @@
+# Configuration de k3s sur un nœud de travail (écrite par Ansible)
+server: https://{{ hostvars[groups['control_plane'][0]].ansible_host }}:6443
+token: {{ hostvars[groups['control_plane'][0]].jeton.content | b64decode | trim }}
+node-ip: {{ ansible_host }}
+kubelet-arg:
+  - "system-reserved=memory=384Mi"

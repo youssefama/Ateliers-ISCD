@@ -1,0 +1,4 @@
+# Collections Ansible utilisées par les rôles, avec leur version
+collections:
+  - name: ansible.posix
+    version: "2.2.2"

@@ -1,0 +1,5 @@
+# Le namespace qui regroupe toute la plateforme data
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data

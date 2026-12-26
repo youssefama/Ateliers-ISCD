@@ -1,0 +1,47 @@
+- name: Créer le dossier de configuration de k3s
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+ 
+- name: Écrire la configuration de k3s
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  notify: Redémarrer k3s
+ 
+- name: Télécharger le script d'installation de k3s
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version }}/install.sh"
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0755"
+ 
+- name: Installer k3s en mode serveur
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh
+  args:
+    creates: /usr/local/bin/k3s
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+
+- name: Attendre le jeton du cluster
+  ansible.builtin.wait_for:
+    path: /var/lib/rancher/k3s/server/node-token
+ 
+- name: Lire le jeton du cluster
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/node-token
+  register: jeton
+ 
+- name: Lire le fichier d'accès au cluster
+  ansible.builtin.slurp:
+    src: /etc/rancher/k3s/k3s.yaml
+  register: acces
+ 
+- name: Copier le fichier d'accès sur le poste
+  ansible.builtin.copy:
+    content: "{{ acces.content | b64decode | replace('127.0.0.1', ansible_host) }}"
+    dest: "{{ kubeconfig }}"
+    mode: "0600"
+  delegate_to: localhost
+  become: false

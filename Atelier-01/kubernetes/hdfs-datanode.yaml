@@ -1,0 +1,54 @@
+# HDFS : les DataNodes, qui stockent les blocs de données.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hdfs-datanode
+  namespace: data
+spec:
+  serviceName: hdfs-datanode
+  replicas: {{ hdfs_datanodes }}            # valeur lue dans group_vars/all.yml
+  selector:
+    matchLabels: { app: hdfs-datanode }
+  template:
+    metadata:
+      labels: { app: hdfs-datanode }
+    spec:
+      securityContext: { fsGroup: 1000 }
+      affinity:                             # si possible, un DataNode par nœud
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: { app: hdfs-datanode }
+      containers:
+        - name: datanode
+          image: apache/hive:4.1.0
+          command: [hdfs, datanode]
+          env:
+            - { name: HADOOP_HEAPSIZE_MAX, value: 256m }
+          ports:
+            - containerPort: 9864
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          readinessProbe:
+            httpGet: { path: /, port: 9864 }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: donnees, mountPath: /data }
+            - { name: config, mountPath: /opt/hadoop/etc/hadoop/core-site.xml, subPath: core-site.xml }
+            - { name: config, mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml, subPath: hdfs-site.xml }
+      volumes:
+        - name: config
+          configMap: { name: hdfs-config }
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 2Gi }

@@ -1,0 +1,10 @@
+# Configuration de k3s sur le plan de contrôle (écrite par Ansible)
+node-ip: {{ ansible_host }}
+tls-san:
+  - {{ ansible_host }}
+write-kubeconfig-mode: "0644"
+disable:
+  - traefik
+  - servicelb
+kubelet-arg:
+  - "system-reserved=memory=768Mi"

@@ -1,0 +1,22 @@
+- name: Attendre que la machine réponde en SSH
+  ansible.builtin.wait_for_connection:
+    timeout: 300
+ 
+- name: Attendre la fin de cloud-init
+  ansible.builtin.command: cloud-init status --wait
+  changed_when: false
+ 
+- name: Collecter les faits de la machine
+  ansible.builtin.setup:
+ 
+- name: Installer les paquets utiles
+  ansible.builtin.apt:
+    name: [curl, jq]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+ 
+- name: Augmenter le nombre d'observateurs de fichiers
+  ansible.posix.sysctl:
+    name: fs.inotify.max_user_instances
+    value: "512"

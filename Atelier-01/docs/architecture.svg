@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" width="1200" height="1120" font-family="Arial,sans-serif"><title>Atelier ISCD • Architecture Kind et parcours des transactions</title>
+<rect x="0" y="0" width="1200" height="1120" rx="13" fill="white" stroke="none" stroke-width="2"/>
+<rect x="8" y="8" width="1184" height="220" rx="13" fill="#eff4fa" stroke="none" stroke-width="2"/>
+<text x="40" y="54" font-weight="700" text-anchor="start" font-size="28" fill="#123355">01    Windows   /   Ubuntu sous WSL2</text>
+<rect x="40" y="91" width="330" height="94" rx="13" fill="white" stroke="#2463b6" stroke-width="2"/>
+<text x="205.0" y="129" font-weight="700" text-anchor="middle" font-size="25" fill="#2463b6">Terraform</text>
+<text x="205.0" y="163" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">provider tehcyx/kind</text>
+<rect x="434" y="91" width="330" height="94" rx="13" fill="white" stroke="#123355" stroke-width="2"/>
+<text x="599.0" y="129" font-weight="700" text-anchor="middle" font-size="25" fill="#123355">Accès au cluster</text>
+<text x="599.0" y="163" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">kubeconfig + inventaire</text>
+<rect x="828" y="91" width="330" height="94" rx="13" fill="white" stroke="#ad5214" stroke-width="2"/>
+<text x="993.0" y="129" font-weight="700" text-anchor="middle" font-size="25" fill="#ad5214">Ansible</text>
+<text x="993.0" y="163" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">localhost • kubectl</text>
+<path d="M370 138 L425 138" stroke="#2463b6" stroke-width="4" fill="none"/><path d="M434 138 l-15 8 l0 -16 Z" fill="#2463b6"/>
+<path d="M764 138 L819 138" stroke="#ad5214" stroke-width="4" fill="none"/><path d="M828 138 l-15 8 l0 -16 Z" fill="#ad5214"/>
+<rect x="8" y="262" width="1184" height="793" rx="13" fill="#f4f7fa" stroke="#cbdae6" stroke-width="2"/>
+<path d="M205 185 L205 279" stroke="#2463b6" stroke-width="4" fill="none"/><path d="M205 288 l8 -15 l-16 0 Z" fill="#2463b6"/>
+<text x="600" y="310" font-weight="700" text-anchor="middle" font-size="27" fill="#123355">02    Docker Desktop   /   Cluster Kind « iscd »</text>
+<rect x="40" y="341" width="330" height="94" rx="13" fill="white" stroke="#123355" stroke-width="2"/>
+<text x="205.0" y="379" font-weight="700" text-anchor="middle" font-size="25" fill="#123355">iscd-control-plane</text>
+<text x="205.0" y="413" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">API Kubernetes</text>
+<rect x="434" y="341" width="330" height="94" rx="13" fill="white" stroke="#123355" stroke-width="2"/>
+<text x="599.0" y="379" font-weight="700" text-anchor="middle" font-size="25" fill="#123355">iscd-worker</text>
+<text x="599.0" y="413" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">Nœud de travail 1</text>
+<rect x="828" y="341" width="330" height="94" rx="13" fill="white" stroke="#123355" stroke-width="2"/>
+<text x="993.0" y="379" font-weight="700" text-anchor="middle" font-size="25" fill="#123355">iscd-worker2</text>
+<text x="993.0" y="413" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">Nœud de travail 2</text>
+<rect x="29" y="474" width="1142" height="559" rx="13" fill="#e3eef3" stroke="none" stroke-width="2"/>
+<path d="M1158 138 L1169 138" stroke="#ad5214" stroke-width="4" fill="none"/><path d="M1178 138 l-15 8 l0 -16 Z" fill="#ad5214"/>
+<path d="M1178 138 V495 H1144" fill="none" stroke="#ad5214" stroke-width="4"/>
+<path d="M1144 495 L1119 495" stroke="#ad5214" stroke-width="4" fill="none"/><path d="M1110 495 l15 -8 l0 16 Z" fill="#ad5214"/>
+<text x="55" y="519" font-weight="700" text-anchor="start" font-size="27" fill="#123355">03    Namespace data</text>
+<text x="1090" y="519" font-weight="400" text-anchor="end" font-size="22" fill="#123355">Services Kubernetes • DNS interne</text>
+<rect x="54" y="559" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="205.0" y="597" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">transactions.csv</text>
+<text x="205.0" y="631" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">ConfigMap • 2 500 lignes</text>
+<rect x="448" y="559" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="599.0" y="597" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">Job de chargement</text>
+<text x="599.0" y="631" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">hdfs-chargement</text>
+<rect x="842" y="559" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="993.0" y="597" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">HDFS  /raw</text>
+<text x="993.0" y="631" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">transactions.csv</text>
+<path d="M356 606 L439 606" stroke="#00756e" stroke-width="4" fill="none"/><path d="M448 606 l-15 8 l0 -16 Z" fill="#00756e"/>
+<path d="M750 606 L833 606" stroke="#00756e" stroke-width="4" fill="none"/><path d="M842 606 l-15 8 l0 -16 Z" fill="#00756e"/>
+<rect x="842" y="725" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="993.0" y="763" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">Job Spark</text>
+<text x="993.0" y="797" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">Driver + 2 exécuteurs</text>
+<path d="M993 653 L993 716" stroke="#00756e" stroke-width="4" fill="none"/><path d="M993 725 l8 -15 l-16 0 Z" fill="#00756e"/>
+<rect x="448" y="725" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="599.0" y="763" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">Parquet sur HDFS</text>
+<text x="599.0" y="797" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">/warehouse/banque.db/…</text>
+<path d="M842 772 L759 772" stroke="#00756e" stroke-width="4" fill="none"/><path d="M750 772 l15 -8 l0 16 Z" fill="#00756e"/>
+<rect x="54" y="725" width="302" height="94" rx="13" fill="white" stroke="#00756e" stroke-width="2"/>
+<text x="205.0" y="763" font-weight="700" text-anchor="middle" font-size="25" fill="#00756e">Trino  :8080</text>
+<text x="205.0" y="797" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">Coordinateur + 1 worker</text>
+<path d="M448 772 L365 772" stroke="#00756e" stroke-width="4" fill="none"/><path d="M356 772 l15 -8 l0 16 Z" fill="#00756e"/>
+<rect x="54" y="899" width="302" height="94" rx="13" fill="white" stroke="#734898" stroke-width="2"/>
+<text x="205.0" y="937" font-weight="700" text-anchor="middle" font-size="25" fill="#734898">Hive Metastore</text>
+<text x="205.0" y="971" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">hive-metastore:9083</text>
+<rect x="448" y="899" width="302" height="94" rx="13" fill="white" stroke="#734898" stroke-width="2"/>
+<text x="599.0" y="937" font-weight="700" text-anchor="middle" font-size="25" fill="#734898">PostgreSQL</text>
+<text x="599.0" y="971" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">postgres:5432 • PVC 1 Gi</text>
+<path d="M205 819 L205 890" stroke="#734898" stroke-width="4" fill="none"/><path d="M205 899 l8 -15 l-16 0 Z" fill="#734898"/>
+<path d="M356 946 L439 946" stroke="#734898" stroke-width="4" fill="none"/><path d="M448 946 l-15 8 l0 -16 Z" fill="#734898"/>
+<path d="M993 819 V858 H302" fill="none" stroke="#734898" stroke-width="4"/>
+<path d="M302 858 L302 890" stroke="#734898" stroke-width="4" fill="none"/><path d="M302 899 l8 -15 l-16 0 Z" fill="#734898"/>
+<text x="993" y="914" font-weight="700" text-anchor="middle" font-size="23" fill="#123355">hdfs-namenode:8020</text>
+<text x="993" y="950" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">NameNode • PVC 1 Gi</text>
+<text x="993" y="985" font-weight="400" text-anchor="middle" font-size="21" fill="#123355">2 DataNodes • 2 PVC de 2 Gi</text>
+<path d="M22 1090 L61 1090" stroke="#2463b6" stroke-width="4" fill="none"/><path d="M70 1090 l-15 8 l0 -16 Z" fill="#2463b6"/>
+<text x="82" y="1098" font-weight="700" text-anchor="start" font-size="23" fill="#2463b6">Provisionnement</text>
+<path d="M340 1090 L379 1090" stroke="#ad5214" stroke-width="4" fill="none"/><path d="M388 1090 l-15 8 l0 -16 Z" fill="#ad5214"/>
+<text x="400" y="1098" font-weight="700" text-anchor="start" font-size="23" fill="#ad5214">Déploiement</text>
+<path d="M646 1090 L685 1090" stroke="#00756e" stroke-width="4" fill="none"/><path d="M694 1090 l-15 8 l0 -16 Z" fill="#00756e"/>
+<text x="706" y="1098" font-weight="700" text-anchor="start" font-size="23" fill="#00756e">Données</text>
+<path d="M901 1090 L940 1090" stroke="#734898" stroke-width="4" fill="none"/><path d="M949 1090 l-15 8 l0 -16 Z" fill="#734898"/>
+<text x="961" y="1098" font-weight="700" text-anchor="start" font-size="23" fill="#734898">Métadonnées</text>
+</svg>
