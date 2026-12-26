@@ -1,8 +1,8 @@
 # Ateliers ISCD
 
-**Infrastructure et Services Cloud pour Data** · INPT · Master Data & AI · 2026–2027
+**Infrastructure et Services Cloud pour Data** · Master Data & AI
 
-Youssef Amazzal · Encadré par le Pr. Youssef GAHI
+Youssef Amazzal
 
 Ce dépôt regroupe les travaux pratiques du module. Chaque atelier contient son code, ses données de démonstration et un guide d’exécution autonome.
 
